@@ -5,7 +5,7 @@
 <h3 align="center">The laser editor that runs in your browser</h3>
 
 <p align="center">
-  Design, engrave and cut with your GRBL laser – no installation, no account, no build step.<br>
+  A free, open-source LightBurn alternative for GRBL lasers – no installation, no account, no build step.<br>
   Draw or import, set cuts per layer, preview the toolpaths and send GCode straight to the laser over USB.
 </p>
 
@@ -41,7 +41,7 @@
       Guides dragged from the rulers, multi-page projects.
       Import <b>SVG</b>, <b>DXF</b>, <b>PDF</b>, <b>Illustrator</b> (<code>.ai</code>), <b>LightBurn</b> projects
       (<code>.lbrn</code>/<code>.lbrn2</code>) and images with tracing – outline or centerline.
-      Export GCode, SVG, DXF and PDF.
+      Export GCode, SVG, DXF, PDF and STL.
     </td>
     <td width="50%" valign="top">
       <h3>Layers instead of colors</h3>
@@ -140,8 +140,8 @@
 ## Quick start
 
 **Online:** open **[beamsketch.com](https://beamsketch.com)** and click *Start now* – no sign-up needed.
-(The hosted version adds an optional free account for online storage and AI tools; those parts are not
-in this repository.)
+(The hosted version adds an optional free account for online storage, AI tools with your own OpenAI key and an
+MCP server that lets AI agents such as Claude draw in your open editor; those parts are not in this repository.)
 
 **Locally:** you need [Node.js](https://nodejs.org) 18 or newer – there is nothing to install.
 
@@ -229,6 +229,7 @@ model and its work area is very welcome.
 | `js/onboarding.js`, `devices/devices.json` | Setup assistant, laser models |
 | `js/library.js`, `js/storage.js` | Material library, session in the browser |
 | `js/ext.js` | Extension interface |
+| `js/ui.js`, `js/icons.js`, `js/units.js` | Dialogs and controls, icons, speed units |
 | `js/i18n.js`, `js/locales/` | Translations |
 | `fonts/`, `vendor/` | Bundled fonts and opentype.js, with their licenses |
 
@@ -285,6 +286,8 @@ Apache License 2.0, see `fonts/LICENSES.md`) and opentype.js in `vendor/` (MIT).
 `js/galvo.js` follows the protocol implementation of [galvoplotter](https://github.com/meerk40t/galvoplotter)
 by MeerK40t (MIT, see `vendor/LICENSE-galvoplotter.txt`). The 3D preview uses earcut by Mapbox in
 `vendor/earcut.js` (ISC, see `vendor/LICENSE-earcut.txt`).
+
+LightBurn is a trademark of LightBurn Software. BeamSketch is an independent project and not affiliated with it.
 
 The name **BeamSketch** and its logo identify the official project and the service at beamsketch.com.
 Please use a different name for modified versions you publish or host.

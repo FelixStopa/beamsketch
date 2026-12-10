@@ -170,7 +170,6 @@ pre.code{background:var(--code);border:1px solid var(--line);border-radius:8px;p
 #accountBtn:hover,.topBtn:hover{background:var(--bg3);color:var(--fg)}
 .topBtn{white-space:nowrap}
 .topBtn.tip{color:#e0566b}
-.topBtn.discord{color:#5865f2}
 #accountBtn.pro{color:var(--acc);border-color:var(--acc);font-family:inherit}
 #langSel{width:auto;height:22px;padding:0 4px;margin-right:6px;font-size:11px}
 .badge{background:var(--bg3);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:11px}
