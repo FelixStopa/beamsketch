@@ -16,7 +16,7 @@ export const SCAD_EXAMPLES = () => [
 // Text on the tag
 label = "BeamSketch";
 // Width in mm
-width = 70; // [30:150]
+width = 80; // [30:150]
 height = 22; // [10:60]
 corner = 5; // [0:15]
 hole = 5; // [2:10]
@@ -27,7 +27,8 @@ difference() {
   translate([corner + hole / 2 + 2, height / 2]) circle(d = hole);
 }
 // red = its own layer (e.g. engraving), the rest is cut
-color("red") translate([width / 2 + hole, height / 2])
+// text centred in the free area right of the hole
+color("red") translate([(width + corner + hole + 4) / 2, height / 2])
   text(label, size = height * 0.35, halign = "center", valign = "center");
 `
   },
