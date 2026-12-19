@@ -8,6 +8,7 @@
 //   Ext.addTool(id, tool, { ic, t })     ein Werkzeug in die Werkzeugleiste setzen
 //   Ext.addMenu(menu, items)             Einträge in ein Menü (file, help …) einfügen
 //   Ext.onStart(fn)                      fn(App) vor dem Laden der Sitzung; false bricht den Start ab
+//   Ext.onReady(fn)                      fn(App) nach dem Laden der Sitzung und der Tabs (z. B. ein Projekt öffnen)
 //   Ext.hooks.phone = fn                 statt des Handy-Hinweises eine eigene Seite zeigen
 //   Ext.hooks.limit = fn(message)        Grenze des Online-Speichers erreicht (z. B. Angebot zeigen)
 //   Ext.hooks.needStore = fn(kind)       Speichern ohne Online-Speicher ('project' | 'symbol');
@@ -19,10 +20,12 @@ export const Ext = {
   tools: [],
   menus: {},
   start: [],
+  ready: [],
   hooks: {},
   addTool(id, tool, def) { Ext.tools.push({ id, tool, ...def }); },
   addMenu(menu, items) { (Ext.menus[menu] = Ext.menus[menu] || []).push(...items); },
-  onStart(fn) { Ext.start.push(fn); }
+  onStart(fn) { Ext.start.push(fn); },
+  onReady(fn) { Ext.ready.push(fn); }
 };
 
 export async function loadExtensions(App, helpers) {

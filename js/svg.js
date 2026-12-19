@@ -289,7 +289,8 @@ function walkSVG(el, mat, style, out, doc, opts) {
         const w = num(child.getAttribute('width')), h = num(child.getAttribute('height'));
         if (href && w && h) {
           sh = Shape.image(0, 0, w, h, href, layer);
-          sh.transform = Mat.mul(Mat.mul(Mat.translate(num(child.getAttribute('x')), num(child.getAttribute('y')) + h), Mat.scale(1, -1)), m);
+          // erst im eigenen Rahmen spiegeln (Bild liegt in y = 0 … h), dann an x/y setzen
+          sh.transform = Mat.mul(Mat.mul(Mat.scale(1, -1), Mat.translate(num(child.getAttribute('x')), num(child.getAttribute('y')) + h)), m);
         }
         break;
       }

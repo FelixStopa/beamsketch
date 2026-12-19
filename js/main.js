@@ -3836,5 +3836,8 @@ async function init() {
   }).observe(cv);
   requestAnimationFrame(() => { if (!firstFit && cv.clientHeight > 100) { firstFit = true; fitBed(); } });
   window.addEventListener('resize', () => App.draw());
+  for (const fn of Ext.ready) {
+    try { await fn(App); } catch (e) { console.error('Erweiterung:', e); }
+  }
 }
 init();
