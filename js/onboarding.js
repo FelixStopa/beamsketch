@@ -4,6 +4,32 @@
 import { h, $, modal, toast, field, numInput, checkbox, selectInput, fmtNum, langSelect } from './ui.js';
 import { loc } from './i18n.js';
 import { FontStore } from './font.js';
+import { Ext } from './ext.js';
+import { laserArt } from './laserart.js';
+
+// Linien-Symbole (24 × 24) für die Karten des Assistenten
+const ICONS = {
+  pencil: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+  layers: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5',
+  image: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M9 9.5a1.5 1.5 0 1 0 0 .01',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  plug: 'M9 2v5 M15 2v5 M7 7h10v4a5 5 0 0 1-10 0z M12 16v6',
+  lock: 'M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2',
+  ruler: 'M3 17L17 3l4 4L7 21z M7 13l2 2 M10 10l2 2 M13 7l2 2',
+  target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 11.5v1',
+  glasses: 'M2 14a4 4 0 1 0 8 0 4 4 0 0 0-8 0 M14 14a4 4 0 1 0 8 0 4 4 0 0 0-8 0 M10 14c1-1 3-1 4 0 M2.5 12.5L5 6 M21.5 12.5L19 6',
+  flame: 'M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-4 5-4 8-1-1-2-2-2-4-2 2-3 5-3 8 0 4 3 7 7 7z',
+  wind: 'M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h7',
+  ban: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8',
+  frame: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M9 12h6'
+};
+function icon(name) {
+  const i = h('span', { class: 'fi' });
+  i.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  return i;
+}
+const card = (ic, t, d, cls = '') => h('div', { class: 'feat ' + cls }, typeof ic === 'string' ? icon(ic) : ic,
+  h('div', {}, h('b', {}, t), h('div', { class: 'fd' }, d)));
 
 const KEY = 'laserstudio.onboarded';
 const VERSION = 1;
@@ -225,7 +251,9 @@ export async function showOnboarding(App, opts = {}) {
     { t: loc('Willkommen bei BeamSketch'), build: stepWelcome },
     { t: loc('Welchen Laser hast du?'), build: () => chooser.el },
     { t: loc('So arbeitest du damit'), build: stepHowto },
-    { t: loc('Bevor es losgeht'), build: stepSafety }
+    { t: loc('Bevor es losgeht'), build: stepSafety },
+    // weitere Seiten der Erweiterung (z. B. Konto), build bekommt { finish }
+    ...(Ext.onboarding || []).map(s => ({ ...s, build: () => s.build({ finish: () => finish(true) }) }))
   ];
 
   const M = modal(loc('Einrichtung'), content, [], { width: '900px', sticky: true });
@@ -254,6 +282,10 @@ export async function showOnboarding(App, opts = {}) {
     content.innerHTML = '';
     content.appendChild(steps[step].build());
     back.style.visibility = step === 0 ? 'hidden' : 'visible';
+    // letzte Seite mit eigenen Knöpfen (Erweiterung): kein „Weiter" und kein „Überspringen"
+    next.style.visibility = steps[step].ownButtons ? 'hidden' : 'visible';
+    skip.style.visibility = step === steps.length - 1 ? 'hidden' : 'visible';
+    content.classList.toggle('flush', !!steps[step].flush);
     next.textContent = step === steps.length - 1 ? loc('Los geht’s') : loc(loc('Weiter'));
     dots.innerHTML = '';
     steps.forEach((_, i) => dots.appendChild(h('span', { class: 'dot' + (i === step ? ' on' : '') })));
@@ -270,25 +302,22 @@ export async function showOnboarding(App, opts = {}) {
 }
 
 function stepWelcome() {
-  const f = (icon, t, d) => h('div', { class: 'feat' }, h('div', { class: 'fi' }, icon),
-    h('div', {}, h('b', {}, t), h('div', { class: 'fd' }, d)));
   return h('div', {},
-    h('div', { class: 'row', style: { justifyContent: 'flex-end', marginBottom: '6px' } },
-      h('span', {}, '🌐 ' + loc('Sprache')), h('div', { style: { width: '160px' } }, langSelect())),
+    h('div', { class: 'wizhero' }, laserArt('heart', { height: 150 }),
+      h('div', { class: 'wizlang' }, h('span', {}, '🌐 ' + loc('Sprache')), h('div', { style: { width: '150px' } }, langSelect()))),
     h('p', { class: 'lead' }, loc('BeamSketch ist ein Laser-Editor, der komplett im Browser läuft. Du zeichnest oder importierst deine Vorlage, legst fest wie geschnitten oder graviert wird, und bekommst GCode für deinen GRBL-Laser – wahlweise als Datei oder direkt per USB.')),
     h('div', { class: 'feats' },
-      f('✏️', loc('Zeichnen & Importieren'), loc('Rechteck, Ellipse, Polygon, Bezier, Text mit {n} Schriften. Dazu SVG, DXF, LightBurn-Projekte und Bilder.', { n: FontStore.library.length || 162 })),
-      f('🎨', loc('Ebenen statt Farben'), loc('Jede Farbe ist ein Schnitt-Satz: Geschwindigkeit, Leistung, Durchgänge, Füllen oder Schneiden.')),
-      f('🖼️', loc('Bildgravur'), loc('Graustufen, Schwellwert und Dithering – live auf der Zeichenfläche so dargestellt, wie es graviert wird.')),
-      f('👁️', loc('Vorschau & Rahmen'), loc('Werkzeugwege mit Laufzeitschätzung ansehen und den Rahmen abfahren, bevor der Laser zündet.')),
-      f('🔌', loc('Direkt an den Laser'), loc('GCode speichern oder per USB senden (Chrome/Edge), mit Jog-Pad, Konsole und Not-Stopp.')),
-      f('🔒', loc('Ohne Installation'), loc('Gezeichnet wird direkt im Browser – ohne Installation und ohne Anmeldung. Deine Zeichnungen bleiben auf deinem Rechner.'))),
+      card('pencil', loc('Zeichnen & Importieren'), loc('Rechteck, Ellipse, Polygon, Bezier, Text mit {n} Schriften. Dazu SVG, DXF, LightBurn-Projekte und Bilder.', { n: FontStore.library.length || 162 })),
+      card('layers', loc('Ebenen statt Farben'), loc('Jede Farbe ist ein Schnitt-Satz: Geschwindigkeit, Leistung, Durchgänge, Füllen oder Schneiden.')),
+      card('image', loc('Bildgravur'), loc('Graustufen, Schwellwert und Dithering – live auf der Zeichenfläche so dargestellt, wie es graviert wird.')),
+      card('eye', loc('Vorschau & Rahmen'), loc('Werkzeugwege mit Laufzeitschätzung ansehen und den Rahmen abfahren, bevor der Laser zündet.')),
+      card('plug', loc('Direkt an den Laser'), loc('GCode speichern oder per USB senden (Chrome/Edge), mit Jog-Pad, Konsole und Not-Stopp.')),
+      card('lock', loc('Ohne Installation'), loc('Gezeichnet wird direkt im Browser – ohne Installation und ohne Anmeldung. Deine Zeichnungen bleiben auf deinem Rechner.'))),
     h('small', { class: 'hint' }, loc('In den nächsten Schritten richtest du deinen Laser ein – das dauert keine Minute.')));
 }
 
 function stepHowto() {
-  const step = (n, t, d) => h('div', { class: 'feat' }, h('div', { class: 'fi num' }, n),
-    h('div', {}, h('b', {}, t), h('div', { class: 'fd' }, d)));
+  const step = (n, t, d) => card(h('span', { class: 'fi num' }, n), t, d);
   return h('div', {},
     h('div', { class: 'uimap' }, uiDiagram()),
     h('div', { class: 'feats' },
@@ -381,15 +410,18 @@ export function confirmSafety() {
 }
 
 function stepSafety() {
+  const tile = (ic, t) => h('div', { class: 'feat warn small' }, icon(ic), h('div', { class: 'fd' }, t));
   return h('div', {},
-    safetyBox(),
-    h('p', { class: 'lead' }, loc('Noch zwei Dinge, die viel Ärger sparen:')),
+    h('div', { class: 'safehead' }, icon('glasses'), h('b', {}, loc('⚠ Sicherheit').replace('⚠ ', ''))),
+    h('div', { class: 'feats three' },
+      tile('glasses', loc('Schutzbrille tragen, die zur Wellenlänge deines Lasers passt – auch bei kurzen Tests.')),
+      tile('flame', loc('Den Laser nie unbeaufsichtigt laufen lassen und einen Feuerlöscher bereithalten.')),
+      tile('wind', loc('Für Abluft oder Filterung sorgen; viele Materialien geben giftige Dämpfe ab.')),
+      tile('ban', loc('PVC, Vinyl und andere chlorhaltige Kunststoffe niemals schneiden – es entsteht Salzsäure.')),
+      tile('frame', loc('Vor dem ersten Job den Rahmen abfahren und mit kleiner Leistung an Restmaterial testen.'))),
+    h('p', { class: 'lead', style: { marginTop: '14px' } }, loc('Noch zwei Dinge, die viel Ärger sparen:')),
     h('div', { class: 'feats' },
-      h('div', { class: 'feat' }, h('div', { class: 'fi' }, '📐'),
-        h('div', {}, h('b', {}, loc('Arbeitsfläche prüfen')),
-          h('div', { class: 'fd' }, loc('Fahre den Kopf einmal in alle vier Ecken (Jog-Pad im Laser-Panel). Stimmen die Maße nicht, unter Datei → Geräte-Einstellungen korrigieren.')))),
-      h('div', { class: 'feat' }, h('div', { class: 'fi' }, '🎯'),
-        h('div', {}, h('b', {}, loc('Nullpunkt verstehen')),
-          h('div', { class: 'fd' }, loc('Mit Endschalter arbeitet BeamSketch in absoluten Koordinaten. Ohne Endschalter startet der Job dort, wo der Kopf gerade steht – vorher an die richtige Stelle fahren.'))))),
+      card('ruler', loc('Arbeitsfläche prüfen'), loc('Fahre den Kopf einmal in alle vier Ecken (Jog-Pad im Laser-Panel). Stimmen die Maße nicht, unter Datei → Geräte-Einstellungen korrigieren.')),
+      card('target', loc('Nullpunkt verstehen'), loc('Mit Endschalter arbeitet BeamSketch in absoluten Koordinaten. Ohne Endschalter startet der Job dort, wo der Kopf gerade steht – vorher an die richtige Stelle fahren.'))),
     h('small', { class: 'hint' }, loc('Diesen Assistenten findest du jederzeit wieder unter Hilfe → Einrichtung.')));
 }

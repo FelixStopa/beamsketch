@@ -9,6 +9,8 @@
 //   Ext.addMenu(menu, items)             Einträge in ein Menü (file, help …) einfügen
 //   Ext.onStart(fn)                      fn(App) vor dem Laden der Sitzung; false bricht den Start ab
 //   Ext.onReady(fn)                      fn(App) nach dem Laden der Sitzung und der Tabs (z. B. ein Projekt öffnen)
+//   Ext.addOnboardingStep(step)          letzte Seite(n) im Einrichtungs-Assistenten: { t, build({ finish }),
+//                                        ownButtons (kein „Weiter"), flush (ohne Innenabstand) }
 //   Ext.hooks.phone = fn                 statt des Handy-Hinweises eine eigene Seite zeigen
 //   Ext.hooks.limit = fn(message)        Grenze des Online-Speichers erreicht (z. B. Angebot zeigen)
 //   Ext.hooks.needStore = fn(kind)       Speichern ohne Online-Speicher ('project' | 'symbol');
@@ -21,11 +23,13 @@ export const Ext = {
   menus: {},
   start: [],
   ready: [],
+  onboarding: [],
   hooks: {},
   addTool(id, tool, def) { Ext.tools.push({ id, tool, ...def }); },
   addMenu(menu, items) { (Ext.menus[menu] = Ext.menus[menu] || []).push(...items); },
   onStart(fn) { Ext.start.push(fn); },
-  onReady(fn) { Ext.ready.push(fn); }
+  onReady(fn) { Ext.ready.push(fn); },
+  addOnboardingStep(step) { Ext.onboarding.push(step); }
 };
 
 export async function loadExtensions(App, helpers) {
