@@ -3537,7 +3537,7 @@ function buildTools() {
   for (const t of TOOLDEFS()) {
     if (t.gap) { el.appendChild(h('div', { class: 'gap' })); continue; }
     el.appendChild(h('button', {
-      class: App.state.tool === t.id ? 'on' : '', title: t.t,
+      class: [App.state.tool === t.id && 'on', t.cls].filter(Boolean).join(' '), title: t.t,
       onclick: () => App.setTool(t.id)
     }, t.ic));
   }

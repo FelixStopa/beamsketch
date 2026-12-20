@@ -5,7 +5,7 @@
 // Ohne Erweiterung läuft der Editor vollständig im Browser: Projekte werden als Datei gespeichert.
 //
 // Eine Erweiterung kann …
-//   Ext.addTool(id, tool, { ic, t })     ein Werkzeug in die Werkzeugleiste setzen
+//   Ext.addTool(id, tool, { ic, t, cls }) ein Werkzeug in die Werkzeugleiste setzen (cls: zusätzliche CSS-Klasse)
 //   Ext.addMenu(menu, items)             Einträge in ein Menü (file, help …) einfügen
 //   Ext.onStart(fn)                      fn(App) vor dem Laden der Sitzung; false bricht den Start ab
 //   Ext.onReady(fn)                      fn(App) nach dem Laden der Sitzung und der Tabs (z. B. ein Projekt öffnen)
