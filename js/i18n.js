@@ -27,6 +27,10 @@ function detect() {
   try {
     const saved = localStorage.getItem(KEY);
     if (saved && LANGS.some(l => l.code === saved)) return saved;
+    // ?lang=en in der Adresse (Link von einer Seite in dieser Sprache) gilt bis zum Schließen des Tabs,
+    // eine selbst gewählte Sprache geht vor
+    const asked = new URLSearchParams(location.search).get('lang') || sessionStorage.getItem(KEY);
+    if (LANGS.some(l => l.code === asked)) { sessionStorage.setItem(KEY, asked); return asked; }
   } catch (e) { /* egal */ }
   for (const full of navigator.languages || [navigator.language || '']) {
     const c = String(full).toLowerCase().split('-')[0];
