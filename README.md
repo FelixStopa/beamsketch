@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives"></a>
+</p>
+
+<p align="center">
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#supported-lasers">Supported lasers</a> ·
